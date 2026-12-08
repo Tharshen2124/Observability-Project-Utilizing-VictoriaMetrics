@@ -3,19 +3,15 @@ package app
 import (
 	"log"
 	"net/http"
-	"os"
-
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
 )
 
 func main() {
-	dsn := os.Getenv("DATABASE_URL")
-	if dsn == "" {
-		log.Fatal("DATABASE_URL is required")
+	dsn, err := requireEnv("DATABASE_URL")
+	if err != nil {
+		log.Fatal(err)
 	}
 
-	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	db, err := openDB(dsn)
 	if err != nil {
 		log.Fatalf("open database: %v", err)
 	}
