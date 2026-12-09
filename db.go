@@ -1,4 +1,4 @@
-package app
+package main
 
 import (
 	"gorm.io/driver/postgres"
