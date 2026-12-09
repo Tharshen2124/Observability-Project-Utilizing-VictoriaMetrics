@@ -6,9 +6,11 @@ import (
 )
 
 var ErrorNotFound = errors.New("user not found")
+var ErrInvalidData = errors.New("Invalid data")
 
 type UserStore interface {
 	GetUser(id string) (User, error)
+	CreateUser(user User) error
 }
 
 type User struct {

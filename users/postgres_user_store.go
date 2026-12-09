@@ -23,4 +23,8 @@ func (s *DbStore) GetUser(id string) (User, error) {
 	return user, err
 }
 
+func (s *DbStore) CreateUser(user User) error {
+	return s.db.Create(&user).Error
+}
+
 var _ UserStore = (*DbStore)(nil)

@@ -1,6 +1,5 @@
 package users
 
-// StubUserStore keeps users in memory for local development and tests.
 type StubUserStore struct {
 	users map[string]User
 }
@@ -19,6 +18,11 @@ func (s *StubUserStore) GetUser(id string) (User, error) {
 		return User{}, ErrorNotFound
 	}
 	return user, nil
+}
+
+func (s *StubUserStore) CreateUser(user User) error {
+	s.users[user.ID] = user
+	return nil
 }
 
 var _ UserStore = (*StubUserStore)(nil)

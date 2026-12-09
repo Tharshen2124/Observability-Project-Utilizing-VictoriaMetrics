@@ -24,5 +24,23 @@ func NewUserHandler(store UserStore) http.Handler {
 			return
 		}
 	})
+
+	mux.HandleFunc("POST /user", func(w http.ResponseWriter, r *http.Request) {
+		var user User
+		if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
+			http.Error(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		if err := store.CreateUser(user); err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		if err := json.NewEncoder(w).Encode(map[string]string{"message": "Successfully created user"}); err != nil {
+			return
+		}
+	})
 	return mux
 }
