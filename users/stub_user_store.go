@@ -1,4 +1,4 @@
-package main
+package users
 
 // StubUserStore keeps users in memory for local development and tests.
 type StubUserStore struct {
