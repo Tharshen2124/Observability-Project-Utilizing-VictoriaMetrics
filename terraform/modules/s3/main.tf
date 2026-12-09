@@ -21,12 +21,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "primary_lifecycle" {
   }
 }
 
-/**
- *  the identity the OTel Collector uses to write archived log records.
- *  it is scoped by the policy below to the bucket's logs/ prefix only.
-*/
 resource "aws_iam_user" "log_archiver" {
   name = "tharshen-log-archiver"
+
+  # the access key is made by hand (see README), so destroy must remove it too
+  force_destroy = true
 }
 
 data "aws_iam_policy_document" "log_archive" {

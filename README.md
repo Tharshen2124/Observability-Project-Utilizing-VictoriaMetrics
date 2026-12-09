@@ -147,7 +147,6 @@ docker compose down -v
 ├── compose.yml
 ├── .env                          # AWS credentials (not committed)
 ├── README.md
-├── ARCHITECTURE.md
 ├── config/
 │   └── otel-collector-config.yml
 ├── grafana-datasources.yaml
