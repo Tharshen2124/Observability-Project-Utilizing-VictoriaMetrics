@@ -27,4 +27,16 @@ func (s *DbStore) CreateUser(user User) error {
 	return s.db.Create(&user).Error
 }
 
+func (s *DbStore) UpdateUser(user User) error {
+	return s.db.Save(&user).Error
+}
+
+func (s *DbStore) DeleteUser(id string) error {
+	result := s.db.Delete(&User{}, "id = ?", id)
+	if result.Error == nil && result.RowsAffected == 0 {
+		return ErrorNotFound
+	}
+	return result.Error
+}
+
 var _ UserStore = (*DbStore)(nil)

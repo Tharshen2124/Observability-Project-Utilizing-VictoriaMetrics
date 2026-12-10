@@ -6,7 +6,8 @@
 ## Taste 
 - Prioritise utilising the Go standard library for implementing functionalities. 
 - Implementations/Code that are difficult to implement with the standard library, should consider using alternatives such as 3rd party packages.
-- Follow the test-driven development principle when writing code. 
+- Follow test-driven development for endpoints: write a handler test for each behaviour before you write the code.
+- For code that is not an endpoint handler, write a test only when the code has complex logic: a calculation, parsing, or a branch that changes the result. Example: no test for `requireEnv`; a test for the order total calculation.
 - If a rule here fights the task in front of you, say so loudly and get a human sign-off before breaking it.
 
 # Documentation
@@ -17,9 +18,9 @@
 	- In mixed docs, use strict mode for any procedure section
 - When a documented decision changes, rewrite or remove the affected text
 
-<!--In future, this needs a "Where what lives in" section-->
 # Pull Requests
 - Never open a PR unless the developer explicitly asks for one.
+- Branch Title: conventional branch name, plain language, e.g `fix/user-create-endpoint`
 - Title: conventional commit, plain language, e.g. `fix: user create endpoint is now idempotent`.
 - Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
 - One request is one PR. Split it only when the maintainer asks.
