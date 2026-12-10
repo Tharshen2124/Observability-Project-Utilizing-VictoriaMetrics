@@ -25,4 +25,17 @@ func (s *StubUserStore) CreateUser(user User) error {
 	return nil
 }
 
+func (s *StubUserStore) UpdateUser(user User) error {
+	s.users[user.ID] = user
+	return nil
+}
+
+func (s *StubUserStore) DeleteUser(id string) error {
+	if _, ok := s.users[id]; !ok {
+		return ErrorNotFound
+	}
+	delete(s.users, id)
+	return nil
+}
+
 var _ UserStore = (*StubUserStore)(nil)

@@ -42,5 +42,45 @@ func NewUserHandler(store UserStore) http.Handler {
 			return
 		}
 	})
+
+	mux.HandleFunc("PATCH /user/{id}", func(w http.ResponseWriter, r *http.Request) {
+		user, err := store.GetUser(r.PathValue("id"))
+		if errors.Is(err, ErrorNotFound) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+		// Decoding onto the stored user keeps every field the request leaves out.
+		if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
+			http.Error(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		user.ID = r.PathValue("id")
+		if err := store.UpdateUser(user); err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(w).Encode(user); err != nil {
+			return
+		}
+	})
+
+	mux.HandleFunc("DELETE /user/{id}", func(w http.ResponseWriter, r *http.Request) {
+		err := store.DeleteUser(r.PathValue("id"))
+		if errors.Is(err, ErrorNotFound) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
 	return mux
 }

@@ -11,6 +11,8 @@ var ErrInvalidData = errors.New("Invalid data")
 type UserStore interface {
 	GetUser(id string) (User, error)
 	CreateUser(user User) error
+	UpdateUser(user User) error
+	DeleteUser(id string) error
 }
 
 type User struct {

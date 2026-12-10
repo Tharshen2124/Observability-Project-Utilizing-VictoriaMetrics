@@ -17,9 +17,9 @@
 	- In mixed docs, use strict mode for any procedure section
 - When a documented decision changes, rewrite or remove the affected text
 
-<!--In future, this needs a "Where what lives in" section-->
 # Pull Requests
 - Never open a PR unless the developer explicitly asks for one.
+- Branch Title: conventional branch name, plain language, e.g `fix/user-create-endpoint`
 - Title: conventional commit, plain language, e.g. `fix: user create endpoint is now idempotent`.
 - Body: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work.
 - One request is one PR. Split it only when the maintainer asks.
