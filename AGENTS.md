@@ -11,9 +11,9 @@
 - If a rule here fights the task in front of you, say so loudly and get a human sign-off before breaking it.
 
 # Documentation
-- Most code changes do not need an internal documentation change. Agents can read the code.
-- Write architecture and high-level docs (not code implementation) in ASD-STE100 using the asd-ste100 skill
-	- Strict mode for procedures, runbooks, setup steps, error messages and tool descriptions
+- Do not write code comments or doc comments. Use clear names and structure so the code explains itself. Agents and humans read the code to understand implementation decisions.
+- ASD-STE100 applies only to human-facing docs that explain the architecture and why design or technology choices were made. It does not apply to code, code comments, error messages or log messages. Write these docs with the asd-ste100 skill:
+	- Strict mode for procedures, runbooks and setup steps
 	- STE-flavored mode for READMEs, architecture overviews, design docs and PR descriptions
 	- In mixed docs, use strict mode for any procedure section
 - When a documented decision changes, rewrite or remove the affected text
