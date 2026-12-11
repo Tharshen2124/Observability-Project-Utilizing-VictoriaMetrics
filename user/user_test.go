@@ -6,9 +6,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"reflect"
 	"strings"
 	"testing"
+
+	"tharshen2124/observability-project/internal/assert"
 )
 
 func TestGetUser(t *testing.T) {
@@ -19,8 +20,8 @@ func TestGetUser(t *testing.T) {
 
 	handler.ServeHTTP(response, request)
 
-	assertStatus(http.StatusOK, response.Code, t)
-	assertJSONResponse(expected, response.Body, t)
+	assert.Status(http.StatusOK, response.Code, t)
+	assert.JSONResponse(expected, response.Body, t)
 }
 
 func TestCreateUser(t *testing.T) {
@@ -46,8 +47,8 @@ func TestCreateUser(t *testing.T) {
 
 	handler.ServeHTTP(response, request)
 
-	assertStatus(http.StatusCreated, response.Code, t)
-	assertJSONResponse(expected, response.Body, t)
+	assert.Status(http.StatusCreated, response.Code, t)
+	assert.JSONResponse(expected, response.Body, t)
 
 	saved, err := store.GetUser("1")
 
@@ -69,10 +70,10 @@ func TestUpdateUser(t *testing.T) {
 		handler.ServeHTTP(response, request)
 
 		expected := User{ID: "1", Name: "ada", Email: "joe@gmail.com"}
-		assertStatus(http.StatusOK, response.Code, t)
-		assertJSONResponse(expected, response.Body, t)
+		assert.Status(http.StatusOK, response.Code, t)
+		assert.JSONResponse(expected, response.Body, t)
 		received, _ := store.GetUser("1")
-		
+
 		if received != expected {
 			t.Fatalf("saved user = %+v, expected %+v", received, expected)
 		}
@@ -85,7 +86,7 @@ func TestUpdateUser(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNotFound, response.Code, t)
+		assert.Status(http.StatusNotFound, response.Code, t)
 	})
 
 	t.Run("returns 400 for invalid JSON", func(t *testing.T) {
@@ -95,7 +96,7 @@ func TestUpdateUser(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusBadRequest, response.Code, t)
+		assert.Status(http.StatusBadRequest, response.Code, t)
 	})
 }
 
@@ -108,9 +109,9 @@ func TestDeleteUser(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNoContent, response.Code, t)
+		assert.Status(http.StatusNoContent, response.Code, t)
 		_, err := store.GetUser("1")
-		
+
 		if !errors.Is(err, ErrorNotFound) {
 			t.Fatalf("get deleted user: err = %v, expected %v", err, ErrorNotFound)
 		}
@@ -123,24 +124,6 @@ func TestDeleteUser(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNotFound, response.Code, t)
+		assert.Status(http.StatusNotFound, response.Code, t)
 	})
-}
-
-func assertStatus(expected int, received int, t testing.TB) {
-	t.Helper()
-	if received != expected {
-		t.Errorf("status = %d, expected %d", received, expected)
-	}
-}
-
-func assertJSONResponse[T any](expected T, body *bytes.Buffer, t testing.TB) {
-	t.Helper()
-	var received T
-	if err := json.Unmarshal(body.Bytes(), &received); err != nil {
-		t.Fatalf("decode response %q: %v", body.String(), err)
-	}
-	if !reflect.DeepEqual(expected, received) {
-		t.Errorf("response = %+v, expected %+v", received, expected)
-	}
 }

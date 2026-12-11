@@ -6,9 +6,10 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
-	"reflect"
 	"strings"
 	"testing"
+
+	"tharshen2124/observability-project/internal/assert"
 )
 
 func TestGetProduct(t *testing.T) {
@@ -20,8 +21,8 @@ func TestGetProduct(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusOK, response.Code, t)
-		assertJSONResponse(expected, response.Body, t)
+		assert.Status(http.StatusOK, response.Code, t)
+		assert.JSONResponse(expected, response.Body, t)
 	})
 
 	t.Run("returns 404 for a product that does not exist", func(t *testing.T) {
@@ -31,7 +32,7 @@ func TestGetProduct(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNotFound, response.Code, t)
+		assert.Status(http.StatusNotFound, response.Code, t)
 	})
 }
 
@@ -53,8 +54,8 @@ func TestCreateProduct(t *testing.T) {
 
 	handler.ServeHTTP(response, request)
 
-	assertStatus(http.StatusCreated, response.Code, t)
-	assertJSONResponse(expected, response.Body, t)
+	assert.Status(http.StatusCreated, response.Code, t)
+	assert.JSONResponse(expected, response.Body, t)
 
 	saved, err := store.GetProduct("1")
 	if err != nil {
@@ -75,8 +76,8 @@ func TestUpdateProduct(t *testing.T) {
 		handler.ServeHTTP(response, request)
 
 		expected := Product{ID: "1", Name: "Pen", Description: "Blue ink", Price: 3, Stock: 4}
-		assertStatus(http.StatusOK, response.Code, t)
-		assertJSONResponse(expected, response.Body, t)
+		assert.Status(http.StatusOK, response.Code, t)
+		assert.JSONResponse(expected, response.Body, t)
 		received, _ := store.GetProduct("1")
 
 		if received != expected {
@@ -91,7 +92,7 @@ func TestUpdateProduct(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNotFound, response.Code, t)
+		assert.Status(http.StatusNotFound, response.Code, t)
 	})
 
 	t.Run("returns 400 for invalid JSON", func(t *testing.T) {
@@ -101,7 +102,7 @@ func TestUpdateProduct(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusBadRequest, response.Code, t)
+		assert.Status(http.StatusBadRequest, response.Code, t)
 	})
 }
 
@@ -114,7 +115,7 @@ func TestDeleteProduct(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNoContent, response.Code, t)
+		assert.Status(http.StatusNoContent, response.Code, t)
 		_, err := store.GetProduct("1")
 
 		if !errors.Is(err, ErrorNotFound) {
@@ -129,24 +130,6 @@ func TestDeleteProduct(t *testing.T) {
 
 		handler.ServeHTTP(response, request)
 
-		assertStatus(http.StatusNotFound, response.Code, t)
+		assert.Status(http.StatusNotFound, response.Code, t)
 	})
-}
-
-func assertStatus(expected int, received int, t testing.TB) {
-	t.Helper()
-	if received != expected {
-		t.Errorf("status = %d, expected %d", received, expected)
-	}
-}
-
-func assertJSONResponse[T any](expected T, body *bytes.Buffer, t testing.TB) {
-	t.Helper()
-	var received T
-	if err := json.Unmarshal(body.Bytes(), &received); err != nil {
-		t.Fatalf("decode response %q: %v", body.String(), err)
-	}
-	if !reflect.DeepEqual(expected, received) {
-		t.Errorf("response = %+v, expected %+v", received, expected)
-	}
 }
