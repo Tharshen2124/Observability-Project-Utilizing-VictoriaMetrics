@@ -1,0 +1,85 @@
+package product
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+)
+
+func NewProductHandler(store ProductStore) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /product/{id}", func(w http.ResponseWriter, r *http.Request) {
+		product, err := store.GetProduct(r.PathValue("id"))
+		if errors.Is(err, ErrorNotFound) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(w).Encode(product); err != nil {
+			return
+		}
+	})
+
+	mux.HandleFunc("POST /product", func(w http.ResponseWriter, r *http.Request) {
+		var product Product
+		if err := json.NewDecoder(r.Body).Decode(&product); err != nil {
+			http.Error(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		if err := store.CreateProduct(product); err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusCreated)
+		if err := json.NewEncoder(w).Encode(map[string]string{"message": "Successfully created product"}); err != nil {
+			return
+		}
+	})
+
+	mux.HandleFunc("PATCH /product/{id}", func(w http.ResponseWriter, r *http.Request) {
+		product, err := store.GetProduct(r.PathValue("id"))
+		if errors.Is(err, ErrorNotFound) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+		if err := json.NewDecoder(r.Body).Decode(&product); err != nil {
+			http.Error(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		product.ID = r.PathValue("id")
+		if err := store.UpdateProduct(product); err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/json")
+		if err := json.NewEncoder(w).Encode(product); err != nil {
+			return
+		}
+	})
+
+	mux.HandleFunc("DELETE /product/{id}", func(w http.ResponseWriter, r *http.Request) {
+		err := store.DeleteProduct(r.PathValue("id"))
+		if errors.Is(err, ErrorNotFound) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			http.Error(w, "internal server error", http.StatusInternalServerError)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+	return mux
+}

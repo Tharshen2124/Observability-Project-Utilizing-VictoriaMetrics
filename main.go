@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	"tharshen2124/observability-project/product"
 	"tharshen2124/observability-project/user"
 )
 
@@ -18,6 +19,13 @@ func main() {
 		log.Fatalf("open database: %v", err)
 	}
 
-	store := users.NewPostgresUserStore(db)
-	log.Fatal(http.ListenAndServe(":8000", users.NewUserHandler(store)))
+	userHandler := users.NewUserHandler(users.NewPostgresUserStore(db))
+	productHandler := product.NewProductHandler(product.NewPostgresProductStore(db))
+
+	mux := http.NewServeMux()
+	mux.Handle("/user", userHandler)
+	mux.Handle("/user/", userHandler)
+	mux.Handle("/product", productHandler)
+	mux.Handle("/product/", productHandler)
+	log.Fatal(http.ListenAndServe(":8000", mux))
 }

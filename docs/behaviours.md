@@ -19,3 +19,19 @@
 
 # Product service
 
+## Get Product
+[x] Get a product by its id. The service returns 200.
+[x] Get a product that does not exist. The service returns 404.
+
+## Create Product
+[x] Create a product with a name, a description, a price and a stock. The service returns 201.
+[ ] Reject a new product with no name, a negative price or a negative stock. The service returns 400.
+
+## Update Product
+[x] Update only the fields that the request contains. The service returns 200.
+[x] Update a product that does not exist. The service returns 404.
+[x] Reject an update with a body that is not valid JSON. The service returns 400.
+
+## Delete Product
+[x] Delete a product. The service returns 204.
+[x] Delete a product that does not exist. The service returns 404.
