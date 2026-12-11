@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	"tharshen2124/observability-project/users"
+	"tharshen2124/observability-project/user"
 )
 
 func main() {
