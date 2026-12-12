@@ -37,32 +37,50 @@ func TestGetProduct(t *testing.T) {
 }
 
 func TestCreateProduct(t *testing.T) {
-	dummyProduct := Product{ID: "1", Name: "Pen", Description: "Blue ink", Price: 2.5, Stock: 10}
-	expected := map[string]string{
-		"message": "Successfully created product",
-	}
+	t.Run("creates the product", func(t *testing.T) {
+		dummyProduct := Product{ID: "1", Name: "Pen", Description: "Blue ink", Price: 2.5, Stock: 10}
+		expected := map[string]string{
+			"message": "Successfully created product",
+		}
 
-	body, err := json.Marshal(dummyProduct)
-	if err != nil {
-		t.Fatalf("encode request: %v", err)
-	}
+		body, err := json.Marshal(dummyProduct)
+		if err != nil {
+			t.Fatalf("encode request: %v", err)
+		}
 
-	store := NewStubProductStore()
-	handler := NewProductHandler(store)
-	request := httptest.NewRequest(http.MethodPost, "/product", bytes.NewReader(body))
-	response := httptest.NewRecorder()
+		store := NewStubProductStore()
+		handler := NewProductHandler(store)
+		request := httptest.NewRequest(http.MethodPost, "/product", bytes.NewReader(body))
+		response := httptest.NewRecorder()
 
-	handler.ServeHTTP(response, request)
+		handler.ServeHTTP(response, request)
 
-	assert.Status(http.StatusCreated, response.Code, t)
-	assert.JSONResponse(expected, response.Body, t)
+		assert.Status(http.StatusCreated, response.Code, t)
+		assert.JSONResponse(expected, response.Body, t)
 
-	saved, err := store.GetProduct("1")
-	if err != nil {
-		t.Fatalf("get saved product: %v", err)
-	}
-	if saved != dummyProduct {
-		t.Fatalf("saved product = %+v, expected %+v", saved, dummyProduct)
+		saved, err := store.GetProduct("1")
+		if err != nil {
+			t.Fatalf("get saved product: %v", err)
+		}
+		if saved != dummyProduct {
+			t.Fatalf("saved product = %+v, expected %+v", saved, dummyProduct)
+		}
+	})
+
+	for name, body := range map[string]string{
+		"no name":        `{"id":"1","price":2.5,"stock":10}`,
+		"negative price": `{"id":"1","name":"Pen","price":-1,"stock":10}`,
+		"negative stock": `{"id":"1","name":"Pen","price":2.5,"stock":-1}`,
+	} {
+		t.Run("returns 400 for a product with "+name, func(t *testing.T) {
+			handler := NewProductHandler(NewStubProductStore())
+			request := httptest.NewRequest(http.MethodPost, "/product", strings.NewReader(body))
+			response := httptest.NewRecorder()
+
+			handler.ServeHTTP(response, request)
+
+			assert.Status(http.StatusBadRequest, response.Code, t)
+		})
 	}
 }
 

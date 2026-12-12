@@ -7,6 +7,7 @@
 - Prioritise utilising the Go standard library for implementing functionalities. 
 - Implementations/Code that are difficult to implement with the standard library, should consider using alternatives such as 3rd party packages.
 - Follow test-driven development for endpoints: write a handler test for each behaviour before you write the code.
+- Put all tests for one endpoint in one test function, e.g. `TestGetUser`. Write each scenario, including edge cases, as its own `t.Run()` in that function. Do not make a new top-level test function such as `TestGetMissingUser`.
 - For code that is not an endpoint handler, write a test only when the code has complex logic: a calculation, parsing, or a branch that changes the result. Example: no test for `requireEnv`; a test for the order total calculation.
 - If a rule here fights the task in front of you, say so loudly and get a human sign-off before breaking it.
 

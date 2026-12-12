@@ -6,7 +6,7 @@ import (
 )
 
 var ErrorNotFound = errors.New("user not found")
-var ErrInvalidData = errors.New("Invalid data")
+var ErrEmailTaken = errors.New("email already taken")
 
 type UserStore interface {
 	GetUser(id string) (User, error)

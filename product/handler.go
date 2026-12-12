@@ -31,6 +31,10 @@ func NewProductHandler(store ProductStore) http.Handler {
 			http.Error(w, "invalid request body", http.StatusBadRequest)
 			return
 		}
+		if product.Name == "" || product.Price < 0 || product.Stock < 0 {
+			http.Error(w, "name is required and price and stock must not be negative", http.StatusBadRequest)
+			return
+		}
 		if err := store.CreateProduct(product); err != nil {
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
