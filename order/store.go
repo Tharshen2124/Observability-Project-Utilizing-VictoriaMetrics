@@ -1,8 +1,16 @@
-package models
+package order
 
-import "time"
+import (
+	"errors"
+	"time"
+)
 
-// OrderStatus enumerates the allowed lifecycle states of an order.
+var ErrorNotFound = errors.New("order not found")
+
+type OrderStore interface {
+	GetOrder(id string) (Order, error)
+}
+
 type OrderStatus string
 
 const (
