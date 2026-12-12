@@ -13,51 +13,90 @@ import (
 )
 
 func TestGetUser(t *testing.T) {
-	expected := User{ID: "1", Name: "Ada", Email: "ada@example.com"}
-	handler := NewUserHandler(NewStubUserStore(expected))
-	request := httptest.NewRequest(http.MethodGet, "/user/1", nil)
-	response := httptest.NewRecorder()
+	t.Run("returns the user", func(t *testing.T) {
+		expected := User{ID: "1", Name: "Ada", Email: "ada@example.com"}
+		handler := NewUserHandler(NewStubUserStore(expected))
+		request := httptest.NewRequest(http.MethodGet, "/user/1", nil)
+		response := httptest.NewRecorder()
 
-	handler.ServeHTTP(response, request)
+		handler.ServeHTTP(response, request)
 
-	assert.Status(http.StatusOK, response.Code, t)
-	assert.JSONResponse(expected, response.Body, t)
+		assert.Status(http.StatusOK, response.Code, t)
+		assert.JSONResponse(expected, response.Body, t)
+	})
+
+	t.Run("returns 404 for a user that does not exist", func(t *testing.T) {
+		handler := NewUserHandler(NewStubUserStore())
+		request := httptest.NewRequest(http.MethodGet, "/user/1", nil)
+		response := httptest.NewRecorder()
+
+		handler.ServeHTTP(response, request)
+
+		assert.Status(http.StatusNotFound, response.Code, t)
+	})
 }
 
 func TestCreateUser(t *testing.T) {
-	dummyUserDetail := User{
-		ID:    "1",
-		Name:  "joe",
-		Email: "joe@gmail.com",
+	t.Run("creates the user", func(t *testing.T) {
+		dummyUserDetail := User{
+			ID:    "1",
+			Name:  "joe",
+			Email: "joe@gmail.com",
+		}
+
+		expected := map[string]string{
+			"message": "Successfully created user",
+		}
+
+		body, err := json.Marshal(dummyUserDetail)
+		if err != nil {
+			t.Fatalf("encode request: %v", err)
+		}
+
+		store := NewStubUserStore()
+		handler := NewUserHandler(store)
+		request := httptest.NewRequest(http.MethodPost, "/user", bytes.NewReader(body))
+		response := httptest.NewRecorder()
+
+		handler.ServeHTTP(response, request)
+
+		assert.Status(http.StatusCreated, response.Code, t)
+		assert.JSONResponse(expected, response.Body, t)
+
+		saved, err := store.GetUser("1")
+
+		if err != nil {
+			t.Fatalf("get saved user: %v", err)
+		}
+		if saved != dummyUserDetail {
+			t.Fatalf("saved user = %+v, expected %+v", saved, dummyUserDetail)
+		}
+	})
+
+	for edgeCaseName, body := range map[string]string{
+		"no name":  `{"id":"1","email":"joe@gmail.com"}`,
+		"no email": `{"id":"1","name":"joe"}`,
+	} {
+		t.Run("returns 400 for a user with "+edgeCaseName, func(t *testing.T) {
+			handler := NewUserHandler(NewStubUserStore())
+			request := httptest.NewRequest(http.MethodPost, "/user", strings.NewReader(body))
+			response := httptest.NewRecorder()
+
+			handler.ServeHTTP(response, request)
+
+			assert.Status(http.StatusBadRequest, response.Code, t)
+		})
 	}
 
-	expected := map[string]string{
-		"message": "Successfully created user",
-	}
+	t.Run("returns 409 for an email that already exists", func(t *testing.T) {
+		handler := NewUserHandler(NewStubUserStore(User{ID: "1", Name: "joe", Email: "joe@gmail.com"}))
+		request := httptest.NewRequest(http.MethodPost, "/user", strings.NewReader(`{"id":"2","name":"jo","email":"joe@gmail.com"}`))
+		response := httptest.NewRecorder()
 
-	body, err := json.Marshal(dummyUserDetail)
-	if err != nil {
-		t.Fatalf("encode request: %v", err)
-	}
+		handler.ServeHTTP(response, request)
 
-	store := NewStubUserStore()
-	handler := NewUserHandler(store)
-	request := httptest.NewRequest(http.MethodPost, "/user", bytes.NewReader(body))
-	response := httptest.NewRecorder()
-
-	handler.ServeHTTP(response, request)
-
-	assert.Status(http.StatusCreated, response.Code, t)
-	assert.JSONResponse(expected, response.Body, t)
-
-	saved, err := store.GetUser("1")
-
-	if err != nil {
-		t.Fatalf("get saved user: %v", err)
-	}
-	if saved != dummyUserDetail {
-		t.Fatalf("saved user = %+v, expected %+v", saved, dummyUserDetail)
-	}
+		assert.Status(http.StatusConflict, response.Code, t)
+	})
 }
 
 func TestUpdateUser(t *testing.T) {

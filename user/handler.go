@@ -31,7 +31,16 @@ func NewUserHandler(store UserStore) http.Handler {
 			http.Error(w, "invalid request body", http.StatusBadRequest)
 			return
 		}
-		if err := store.CreateUser(user); err != nil {
+		if user.Name == "" || user.Email == "" {
+			http.Error(w, "name and email are required", http.StatusBadRequest)
+			return
+		}
+		err := store.CreateUser(user)
+		if errors.Is(err, ErrEmailTaken) {
+			http.Error(w, "email already taken", http.StatusConflict)
+			return
+		}
+		if err != nil {
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
@@ -53,7 +62,7 @@ func NewUserHandler(store UserStore) http.Handler {
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
-		// Decoding onto the stored user keeps every field the request leaves out.
+
 		if err := json.NewDecoder(r.Body).Decode(&user); err != nil {
 			http.Error(w, "invalid request body", http.StatusBadRequest)
 			return

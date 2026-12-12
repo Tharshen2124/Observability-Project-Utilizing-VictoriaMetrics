@@ -21,6 +21,11 @@ func (s *StubUserStore) GetUser(id string) (User, error) {
 }
 
 func (s *StubUserStore) CreateUser(user User) error {
+	for _, existing := range s.users {
+		if existing.Email == user.Email {
+			return ErrEmailTaken
+		}
+	}
 	s.users[user.ID] = user
 	return nil
 }

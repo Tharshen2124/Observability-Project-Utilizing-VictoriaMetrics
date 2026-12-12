@@ -24,7 +24,11 @@ func (s *DbStore) GetUser(id string) (User, error) {
 }
 
 func (s *DbStore) CreateUser(user User) error {
-	return s.db.Create(&user).Error
+	err := s.db.Create(&user).Error
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return ErrEmailTaken
+	}
+	return err
 }
 
 func (s *DbStore) UpdateUser(user User) error {
