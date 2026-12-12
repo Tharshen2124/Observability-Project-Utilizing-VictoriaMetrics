@@ -20,4 +20,23 @@ func (s *StubOrderStore) GetOrder(id string) (Order, error) {
 	return order, nil
 }
 
+func (s *StubOrderStore) CreateOrder(order Order) error {
+	s.orders[order.ID] = order
+	return nil
+}
+
+func (s *StubOrderStore) ConfirmOrder(order Order) error {
+	order.Status = OrderStatusCompleted
+	s.orders[order.ID] = order
+	return nil
+}
+
+func (s *StubOrderStore) DeleteOrder(id string) error {
+	if _, ok := s.orders[id]; !ok {
+		return ErrorNotFound
+	}
+	delete(s.orders, id)
+	return nil
+}
+
 var _ OrderStore = (*StubOrderStore)(nil)
