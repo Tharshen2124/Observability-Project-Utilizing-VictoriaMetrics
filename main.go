@@ -21,14 +21,16 @@ func main() {
 	}
 
 	userHandler := users.NewUserHandler(users.NewPostgresUserStore(db))
-	productHandler := product.NewProductHandler(product.NewPostgresProductStore(db))
-	orderHandler := order.NewOrderHandler(order.NewPostgresOrderStore(db))
+	productStore := product.NewPostgresProductStore(db)
+	productHandler := product.NewProductHandler(productStore)
+	orderHandler := order.NewOrderHandler(order.NewPostgresOrderStore(db), productStore)
 
 	mux := http.NewServeMux()
 	mux.Handle("/user", userHandler)
 	mux.Handle("/user/", userHandler)
 	mux.Handle("/product", productHandler)
 	mux.Handle("/product/", productHandler)
+	mux.Handle("/order", orderHandler)
 	mux.Handle("/order/", orderHandler)
 	log.Fatal(http.ListenAndServe(":8000", mux))
 }

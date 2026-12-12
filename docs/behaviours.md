@@ -25,21 +25,21 @@
 [x] Get an order that does not exist. The service returns 404.
 
 ## Create Order
-[ ] Create an order with a user id and a list of items. Each item has a product id and a quantity. The service sets the status to pending, copies the product price to each item and calculates the total. The service returns 201.
-[ ] Reject a new order with no user id, no items or a quantity less than 1. The service returns 400.
-[ ] Reject a new order with a product that does not exist. The service returns 400.
-[ ] Reject a new order with a quantity that is more than the product stock. The service returns 409.
+[x] Create an order with a user id and a list of items. Each item has a product id and a quantity. The service sets the status to pending, copies the product price to each item and calculates the total. The service returns 201.
+[x] Reject a new order with no user id, no items or a quantity less than 1. The service returns 400.
+[x] Reject a new order with a product that does not exist. The service returns 400.
+[x] Reject a new order with a quantity that is more than the product stock. The service returns 409.
 
 ## Confirm Order
-[ ] Confirm a pending order. The service removes the item quantities from the product stock and sets the status to completed. The service returns 200.
-[ ] Confirm an order that does not exist. The service returns 404.
-[ ] Reject a confirm for an order that is not pending. The service returns 409.
-[ ] Reject a confirm when a product does not have sufficient stock. The service returns 409.
+[x] Confirm a pending order. The service removes the item quantities from the product stock and sets the status to completed. The service returns 200.
+[x] Confirm an order that does not exist. The service returns 404.
+[x] Reject a confirm for an order that is not pending. The service returns 409.
+[x] Reject a confirm when a product does not have sufficient stock. The service returns 409.
 
 ## Delete Order
-[ ] Delete a pending order. The service returns 204.
-[ ] Delete an order that does not exist. The service returns 404.
-[ ] Reject a delete for an order that is not pending. The service returns 409.
+[x] Delete a pending order. The service returns 204.
+[x] Delete an order that does not exist. The service returns 404.
+[x] Reject a delete for an order that is not pending. The service returns 409.
 
 # Product service
 

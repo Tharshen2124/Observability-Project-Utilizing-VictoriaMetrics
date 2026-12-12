@@ -3,12 +3,23 @@ package order
 import (
 	"errors"
 	"time"
+
+	"tharshen2124/observability-project/product"
 )
 
 var ErrorNotFound = errors.New("order not found")
+var ErrOrderNotPending = errors.New("order is not pending")
+var ErrInsufficientStock = errors.New("insufficient stock")
 
 type OrderStore interface {
 	GetOrder(id string) (Order, error)
+	CreateOrder(order Order) error
+	ConfirmOrder(order Order) error
+	DeleteOrder(id string) error
+}
+
+type ProductReader interface {
+	GetProduct(id string) (product.Product, error)
 }
 
 type OrderStatus string
