@@ -1,6 +1,7 @@
 package product
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -35,14 +36,22 @@ func NewProductHandler(store ProductStore) http.Handler {
 			http.Error(w, "name is required and price and stock must not be negative", http.StatusBadRequest)
 			return
 		}
-		if err := store.CreateProduct(product); err != nil {
+		if product.ID == "" {
+			product.ID = rand.Text()
+		}
+		err := store.CreateProduct(product)
+		if errors.Is(err, ErrIDTaken) {
+			http.Error(w, "id already taken", http.StatusConflict)
+			return
+		}
+		if err != nil {
 			http.Error(w, "internal server error", http.StatusInternalServerError)
 			return
 		}
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		if err := json.NewEncoder(w).Encode(map[string]string{"message": "Successfully created product"}); err != nil {
+		if err := json.NewEncoder(w).Encode(map[string]string{"id": product.ID, "message": "Successfully created product"}); err != nil {
 			return
 		}
 	})

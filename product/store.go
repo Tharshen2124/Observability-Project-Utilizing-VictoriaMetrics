@@ -6,6 +6,7 @@ import (
 )
 
 var ErrorNotFound = errors.New("product not found")
+var ErrIDTaken = errors.New("id already taken")
 
 type ProductStore interface {
 	GetProduct(id string) (Product, error)

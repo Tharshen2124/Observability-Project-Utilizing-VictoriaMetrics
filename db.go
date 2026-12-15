@@ -6,5 +6,5 @@ import (
 )
 
 func openDB(dsn string) (*gorm.DB, error) {
-	return gorm.Open(postgres.Open(dsn), &gorm.Config{TranslateError: true})
+	return gorm.Open(postgres.Open(dsn), &gorm.Config{})
 }

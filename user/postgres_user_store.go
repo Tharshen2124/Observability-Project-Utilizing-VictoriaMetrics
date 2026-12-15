@@ -3,6 +3,7 @@ package users
 import (
 	"errors"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 )
 
@@ -25,6 +26,13 @@ func (s *DbStore) GetUser(id string) (User, error) {
 
 func (s *DbStore) CreateUser(user User) error {
 	err := s.db.Create(&user).Error
+	var pgError *pgconn.PgError
+	if errors.As(err, &pgError) && pgError.Code == "23505" {
+		if pgError.ConstraintName == "users_pkey" {
+			return ErrIDTaken
+		}
+		return ErrEmailTaken
+	}
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		return ErrEmailTaken
 	}

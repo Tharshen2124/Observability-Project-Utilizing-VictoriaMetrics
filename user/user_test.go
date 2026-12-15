@@ -45,6 +45,7 @@ func TestCreateUser(t *testing.T) {
 		}
 
 		expected := map[string]string{
+			"id":      "1",
 			"message": "Successfully created user",
 		}
 
@@ -73,6 +74,64 @@ func TestCreateUser(t *testing.T) {
 		}
 	})
 
+	t.Run("creates users with generated ids when the request has no id", func(t *testing.T) {
+		store := NewStubUserStore()
+		handler := NewUserHandler(store)
+		ids := make([]string, 2)
+		bodies := []string{
+			`{"name":"joe","email":"joe@gmail.com"}`,
+			`{"name":"ada","email":"ada@gmail.com"}`,
+		}
+
+		for i, body := range bodies {
+			request := httptest.NewRequest(http.MethodPost, "/user", strings.NewReader(body))
+			response := httptest.NewRecorder()
+
+			handler.ServeHTTP(response, request)
+
+			assert.Status(http.StatusCreated, response.Code, t)
+			var created struct {
+				ID string `json:"id"`
+			}
+			if err := json.NewDecoder(response.Body).Decode(&created); err != nil {
+				t.Fatalf("decode response: %v", err)
+			}
+			if created.ID == "" {
+				t.Fatal("response id is empty")
+			}
+			if _, err := store.GetUser(created.ID); err != nil {
+				t.Fatalf("get saved user: %v", err)
+			}
+			ids[i] = created.ID
+		}
+
+		if ids[0] == ids[1] {
+			t.Fatalf("generated ids are equal: %q", ids[0])
+		}
+	})
+
+	t.Run("returns 409 for an id that already exists", func(t *testing.T) {
+		existing := User{ID: "1", Name: "joe", Email: "joe@gmail.com"}
+		store := NewStubUserStore(existing)
+		handler := NewUserHandler(store)
+		request := httptest.NewRequest(http.MethodPost, "/user", strings.NewReader(`{"id":"1","name":"ada","email":"ada@gmail.com"}`))
+		response := httptest.NewRecorder()
+
+		handler.ServeHTTP(response, request)
+
+		assert.Status(http.StatusConflict, response.Code, t)
+		if got := response.Body.String(); got != "id already taken\n" {
+			t.Fatalf("response body = %q, expected %q", got, "id already taken\n")
+		}
+		saved, err := store.GetUser(existing.ID)
+		if err != nil {
+			t.Fatalf("get existing user: %v", err)
+		}
+		if saved != existing {
+			t.Fatalf("saved user = %+v, expected %+v", saved, existing)
+		}
+	})
+
 	for edgeCaseName, body := range map[string]string{
 		"no name":  `{"id":"1","email":"joe@gmail.com"}`,
 		"no email": `{"id":"1","name":"joe"}`,
@@ -88,6 +147,8 @@ func TestCreateUser(t *testing.T) {
 		})
 	}
 
+	t.Run("distinguishes Postgres duplicate user ids and emails", testCreateUserDuplicateKeys)
+
 	t.Run("returns 409 for an email that already exists", func(t *testing.T) {
 		handler := NewUserHandler(NewStubUserStore(User{ID: "1", Name: "joe", Email: "joe@gmail.com"}))
 		request := httptest.NewRequest(http.MethodPost, "/user", strings.NewReader(`{"id":"2","name":"jo","email":"joe@gmail.com"}`))
@@ -96,6 +157,9 @@ func TestCreateUser(t *testing.T) {
 		handler.ServeHTTP(response, request)
 
 		assert.Status(http.StatusConflict, response.Code, t)
+		if got := response.Body.String(); got != "email already taken\n" {
+			t.Fatalf("response body = %q, expected %q", got, "email already taken\n")
+		}
 	})
 }
 
