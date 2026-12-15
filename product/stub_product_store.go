@@ -21,6 +21,9 @@ func (s *StubProductStore) GetProduct(id string) (Product, error) {
 }
 
 func (s *StubProductStore) CreateProduct(product Product) error {
+	if _, exists := s.products[product.ID]; exists {
+		return ErrIDTaken
+	}
 	s.products[product.ID] = product
 	return nil
 }

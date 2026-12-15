@@ -1,6 +1,7 @@
 package users
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -35,9 +36,16 @@ func NewUserHandler(store UserStore) http.Handler {
 			http.Error(w, "name and email are required", http.StatusBadRequest)
 			return
 		}
+		if user.ID == "" {
+			user.ID = rand.Text()
+		}
 		err := store.CreateUser(user)
 		if errors.Is(err, ErrEmailTaken) {
 			http.Error(w, "email already taken", http.StatusConflict)
+			return
+		}
+		if errors.Is(err, ErrIDTaken) {
+			http.Error(w, "id already taken", http.StatusConflict)
 			return
 		}
 		if err != nil {
@@ -47,7 +55,7 @@ func NewUserHandler(store UserStore) http.Handler {
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		if err := json.NewEncoder(w).Encode(map[string]string{"message": "Successfully created user"}); err != nil {
+		if err := json.NewEncoder(w).Encode(map[string]string{"id": user.ID, "message": "Successfully created user"}); err != nil {
 			return
 		}
 	})

@@ -3,6 +3,7 @@ package product
 import (
 	"errors"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm"
 )
 
@@ -24,7 +25,15 @@ func (s *DbStore) GetProduct(id string) (Product, error) {
 }
 
 func (s *DbStore) CreateProduct(product Product) error {
-	return s.db.Create(&product).Error
+	err := s.db.Create(&product).Error
+	var pgError *pgconn.PgError
+	if errors.As(err, &pgError) && pgError.Code == "23505" && pgError.ConstraintName == "products_pkey" {
+		return ErrIDTaken
+	}
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return ErrIDTaken
+	}
+	return err
 }
 
 func (s *DbStore) UpdateProduct(product Product) error {
